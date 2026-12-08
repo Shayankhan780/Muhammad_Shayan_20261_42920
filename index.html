@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shopping Cart</title>
+<style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --danger: #dc2626;
+            --ink: #172033;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --surface: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 48px 20px;
+            font-family: Arial, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, #dbeafe 0, transparent 32rem),
+                #f1f5f9;
+        }
+
+        h1 {
+            margin: 0 0 24px;
+            text-align: center;
+            font-size: clamp(30px, 5vw, 44px);
+            letter-spacing: -1.5px;
+        }
+
+        h2 {
+            margin: 0 0 18px;
+            font-size: 20px;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 16px auto;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-radius: 18px;
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+        }
+
+        .product, .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin: 10px 0;
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface);
+        }
+
+        .product {
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .product:hover {
+            transform: translateY(-2px);
+            border-color: #bfdbfe;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.08);
+        }
+
+        .product span {
+            font-weight: 700;
+        }
+
+        button {
+            flex-shrink: 0;
+            padding: 9px 13px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font: 700 14px/1 Arial, sans-serif;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.18);
+            transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.24);
+        }
+
+        button:focus-visible {
+            outline: 3px solid #bfdbfe;
+            outline-offset: 3px;
+        }
+
+        .remove {
+            background: var(--danger);
+            box-shadow: none;
+        }
+
+        .remove:hover {
+            background: #b91c1c;
+            box-shadow: none;
+        }
+
+        .empty-cart {
+            margin: 12px 0;
+            padding: 28px 16px;
+            text-align: center;
+            color: var(--muted);
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        #total {
+            margin: 18px 0 0;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+            font-size: 22px;
+            font-weight: 800;
+            text-align: right;
+        }
+
+        @media (max-width: 540px) {
+            body {
+                padding: 28px 12px;
+            }
+
+            .container {
+                padding: 18px 14px;
+                border-radius: 14px;
+            }
+
+            .product, .cart-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+                min-height: 42px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Shopping Cart</h1>
+
+    <div class="container">
+        <h2>Available Products</h2>
+
+        <div class="product">
+            <span>Laptop Bag - Rs. 2000</span>
+            <button onclick="addToCart('Laptop Bag', 2000)">
+                Add to Cart
+            </button>
+        </div>
+
+        <div class="product">
+            <span>Headphones - Rs. 1500</span>
+            <button onclick="addToCart('Headphones', 1500)">
+                Add to Cart
+            </button>
+        </div>
+
+        <div class="product">
+            <span>Computer Mouse - Rs. 800</span>
+            <button onclick="addToCart('Computer Mouse', 800)">
+                Add to Cart
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Shopping Cart</h2>
+
+        <div id="cartItems">
+        </div>
+
+        <p id="total">Total: Rs. 0</p>
+    </div>
+
+    <script>
+        let cart = [];
+
+        function addToCart(name, price) {
+            let product = {
+                id: Date.now() + Math.random(),
+                name: name,
+                price: price
+            };
+
+            cart.push(product);
+
+            displayCart();
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(function(product) {
+                return product.id !== id;
+            });
+
+            displayCart();
+        }
+
+        function displayCart() {
+            let cartItems = document.getElementById("cartItems");
+            let total = 0;
+
+            cartItems.innerHTML = "";
+
+            if (cart.length === 0) {
+                cartItems.innerHTML =
+                    '<p class="empty-cart">Your cart is empty!</p>';
+            } else {
+
+                cart.forEach(function(product) {
+
+                    cartItems.innerHTML += `
+                        <div class="cart-item">
+                            <span>${product.name} - Rs. ${product.price}</span>
+
+                            <button class="remove"
+                            onclick="removeFromCart(${product.id})">
+                                Remove
+                            </button>
+                        </div>
+                    `;
+
+                    total += product.price;
+                });
+            }
+
+            document.getElementById("total").innerHTML =
+                "Total: Rs. " + total;
+        }
+
+        displayCart();
+    </script>
+
+</body>
+</html>
